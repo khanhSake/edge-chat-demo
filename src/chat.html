@@ -714,43 +714,6 @@
       min-height: 12px;
     }
 
-    /* Welcome card inside chat */
-    .welcome-card {
-      margin: 4px auto 16px;
-      max-width: 560px;
-      width: 100%;
-      padding: 18px 20px;
-      border-radius: 16px;
-      background: var(--bg-surface);
-      border: 1px solid var(--border-subtle);
-      text-align: left;
-    }
-
-    .welcome-card h3 {
-      margin: 0 0 6px 0;
-      font-size: 15px;
-      font-weight: 700;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .welcome-card p {
-      margin: 0 0 8px 0;
-      font-size: 13px;
-      line-height: 1.55;
-      color: var(--text-secondary);
-    }
-
-    .welcome-card p:last-child {
-      margin-bottom: 0;
-    }
-
-    .welcome-notice {
-      font-size: 12px !important;
-      color: var(--text-muted) !important;
-    }
-
     /* System pill */
     .sys-row {
       display: flex;
@@ -1455,7 +1418,6 @@
   let isAtBottom = true;
   let unreadCount = 0;
   let lastSeenTimestamp = 0;
-  let wroteWelcomeMessages = false;
   let isRoomReady = false;
   let lastRenderedSender = null;
   let lastRenderedTime = 0;
@@ -1835,7 +1797,6 @@
     onlineUsers = [];
     renderRoster();
     lastSeenTimestamp = 0;
-    wroteWelcomeMessages = false;
     isRoomReady = false;
     lastRenderedSender = null;
     lastRenderedTime = 0;
@@ -1948,10 +1909,6 @@
         }
       } else if (data.ready) {
         isRoomReady = true;
-        if (!wroteWelcomeMessages) {
-          wroteWelcomeMessages = true;
-          addWelcomeCard();
-        }
       } else if (typeof data.message === "string") {
         if (data.timestamp > lastSeenTimestamp) {
           addChatMessage(data.name, data.message, data.timestamp);
@@ -2021,33 +1978,6 @@
 
       rosterList.appendChild(item);
     });
-  }
-
-  function addWelcomeCard() {
-    const card = document.createElement("div");
-    card.className = "welcome-card";
-
-    const h3 = document.createElement("h3");
-    const priv = isPrivateRoom(roomname);
-    h3.textContent = priv ? "🔒 Welcome to your Private Room" : `👋 Welcome to #${roomname}`;
-    card.appendChild(h3);
-
-    const p1 = document.createElement("p");
-    if (priv) {
-      p1.textContent = "This room has a unique, unguessable link. Share the URL using the Invite button above to bring others in.";
-    } else {
-      p1.textContent = "Say hi! Messages here are broadcast in real time via Cloudflare Workers Durable Objects and recent history is stored.";
-    }
-    card.appendChild(p1);
-
-    const p2 = document.createElement("p");
-    p2.className = "welcome-notice";
-    p2.textContent = "Note: Names are not authenticated — anyone can choose any display name. Chat history is saved.";
-    card.appendChild(p2);
-
-    chatlog.appendChild(card);
-    lastRenderedSender = null;
-    if (isAtBottom) scrollToBottom();
   }
 
   function addSystemMessage(text, isError = false) {
